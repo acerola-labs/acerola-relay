@@ -1,0 +1,27 @@
+# yaml-language-server: $schema=https://coderabbit.ai/integrations/schema.v2.json
+# CodeRabbit review settings. Reference: https://docs.coderabbit.ai/reference/configuration
+language: pt-BR
+tone_instructions: >-
+  Seja conciso e direto. Aponte o problema, o porquê e a correção em poucas linhas. Sem elogios,
+  sem resumir o óbvio e sem repetir o que o código já diz.
+
+reviews:
+  profile: chill
+  high_level_summary: true
+  poem: false
+  auto_review:
+    enabled: true
+    drafts: false
+    # Every PR targets develop; without this only PRs to main (releases) get reviewed.
+    base_branches:
+      - "^develop$"
+    ignore_usernames:
+      - "dependabot[bot]"
+  path_filters:
+    - "!**/target/**"
+    - "!**/Cargo.lock"
+    # Vendored iroh code only; the rest of relay/ is the project's own.
+    - "!relay/iroh/**"
+
+chat:
+  auto_reply: true

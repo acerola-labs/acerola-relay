@@ -1,0 +1,13 @@
+[package]
+name = "acerola"
+version = "0.1.3"
+edition = "2024"
+license = "MPL-2.0"
+
+[workspace]
+members = ["iroh/iroh-base", "iroh/iroh-dns", "iroh/iroh-relay"]
+
+[workspace.lints]
+
+[dependencies]
+# Future custom dependencies will go here

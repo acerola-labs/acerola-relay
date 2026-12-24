@@ -1,27 +1,45 @@
+# Acerola standard: weekly PRs on `develop`, grouped, with the message in the project format.
+# One block per ecosystem and app folder.
 version: 2
 updates:
-  - package-ecosystem: "cargo"
-    directory: "/"
+  - package-ecosystem: 'cargo'
+    directory: '/relay'
+    target-branch: 'develop'
     schedule:
-      interval: "weekly"
+      interval: 'weekly'
     open-pull-requests-limit: 10
     commit-message:
-      prefix: "[chore]"
+      prefix: '[chore](deps)'
+    labels:
+      - 'dependencies'
+      - 'relay'
     groups:
       dependencies:
         patterns:
-          - "*"
+          - '*'
 
-  - package-ecosystem: "github-actions"
-    directory: "/"
+  - package-ecosystem: 'docker'
+    directory: '/relay/.config/docker'
+    target-branch: 'develop'
     schedule:
-      interval: "weekly"
+      interval: 'weekly'
     commit-message:
-      prefix: "[chore]"
+      prefix: '[chore](deps)'
+    labels:
+      - 'dependencies'
+      - 'relay'
 
-  - package-ecosystem: "docker"
-    directory: "/.config/docker"
+  - package-ecosystem: 'github-actions'
+    directory: '/'
+    target-branch: 'develop'
     schedule:
-      interval: "weekly"
+      interval: 'weekly'
     commit-message:
-      prefix: "[chore]"
+      prefix: '[chore](ci)'
+    labels:
+      - 'dependencies'
+      - 'github_actions'
+    groups:
+      actions:
+        patterns:
+          - '*'

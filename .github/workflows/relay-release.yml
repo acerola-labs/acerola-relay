@@ -1,0 +1,143 @@
+name: "Release/Relay"
+
+on:
+  push:
+    tags: ['v[0-9]+.[0-9]+.[0-9]+']
+  # Republishes an existing tag: pick the tag in "Use workflow from".
+  workflow_dispatch:
+
+concurrency:
+  group: relay-release-${{ github.ref }}
+  cancel-in-progress: false
+
+# The relay goes out with the tag vX.Y.Z, made on the release merge on main:
+# 1. release: checks that the tag is on main, matches relay/Cargo.toml and has notes in RELEASE.md;
+# 2. image and manifest: the relay image goes to ghcr.io/acerola-labs/acerola-relay (amd64 and
+#    arm64), which the cluster (acerola-labs/acerola-gitops, Argo CD) picks up;
+# 3. publish: the GitHub release, only after the image is up.
+# Only GitHub's own actions, pinned by SHA (acerola-labs refuses any other).
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  release:
+    name: Release (version check)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          fetch-depth: 0
+
+      - name: Check the version tag
+        shell: bash
+        run: |
+          if [ "$GITHUB_REF_TYPE" != "tag" ]; then
+            echo "::error::Release only runs from a version tag, not from $GITHUB_REF_NAME."
+            exit 1
+          fi
+          git fetch origin main
+          if ! git merge-base --is-ancestor "$GITHUB_SHA" origin/main; then
+            echo "::error::Tag $GITHUB_REF_NAME is not on main. Tags come from the release flow."
+            exit 1
+          fi
+
+      - name: Extract version
+        run: |
+          VERSION=$(echo "$GITHUB_REF_NAME" | sed 's/^v//')
+          echo "VERSION=$VERSION" >> "$GITHUB_ENV"
+
+      # The version comes in the release PR (release/X.Y.Z, CLAUDE.md): the tag must match it.
+      - name: Check the tag against Cargo.toml
+        run: |
+          cargo=$(sed -n 's/^version = "\(.*\)"/\1/p' relay/Cargo.toml | head -n 1)
+          if [ "$cargo" != "$VERSION" ]; then
+            echo "::error::Tag $GITHUB_REF_NAME differs from relay/Cargo.toml version $cargo."
+            exit 1
+          fi
+
+      # Fails here, before the image, when RELEASE.md has no section for the version.
+      - name: Check the release notes
+        run: node scripts/release/release-notes.mjs "$VERSION"
+
+  # The image, one per architecture on its native runner, then one manifest with both.
+  # Only GitHub's own actions, so the build and the push are plain docker.
+  image:
+    name: Build the ${{ matrix.arch }} image
+    needs: release
+    strategy:
+      matrix:
+        include:
+          - arch: amd64
+            runner: ubuntu-24.04
+          - arch: arm64
+            runner: ubuntu-24.04-arm
+    runs-on: ${{ matrix.runner }}
+    env:
+      IMAGE: ghcr.io/acerola-labs/acerola-relay
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - name: Log in to GHCR
+        env:
+          TOKEN: ${{ github.token }}
+        run: printf '%s' "$TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+
+      - name: Build and push
+        env:
+          ARCH: ${{ matrix.arch }}
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          # Layer cache in GHCR itself (tag buildcache-<arch>): the next release only rebuilds what
+          # changed. The docker-container driver is the one that exports cache to a registry.
+          docker buildx create --use --driver docker-container >/dev/null
+          docker buildx build --pull --push --provenance=false --sbom=false -f relay/.config/docker/dockerfile \
+            --label "org.opencontainers.image.source=https://github.com/$GITHUB_REPOSITORY" \
+            --label "org.opencontainers.image.version=$version" \
+            --label "org.opencontainers.image.revision=$GITHUB_SHA" \
+            --cache-from "type=registry,ref=$IMAGE:buildcache-$ARCH" \
+            --cache-to "type=registry,ref=$IMAGE:buildcache-$ARCH,mode=max,image-manifest=true,oci-mediatypes=true" \
+            -t "$IMAGE:$version-$ARCH" \
+            relay
+
+  manifest:
+    name: Publish the image manifest
+    needs: image
+    runs-on: ubuntu-24.04
+    env:
+      IMAGE: ghcr.io/acerola-labs/acerola-relay
+    steps:
+      - name: Log in to GHCR
+        env:
+          TOKEN: ${{ github.token }}
+        run: printf '%s' "$TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+
+      - name: Join amd64 and arm64
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          docker buildx imagetools create -t "$IMAGE:$version" "$IMAGE:$version-amd64" "$IMAGE:$version-arm64"
+          docker buildx imagetools inspect "$IMAGE:$version"
+
+  publish:
+    name: Publish the GitHub release
+    needs: manifest
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - name: Publish the GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          node scripts/release/release-notes.mjs "$version" > "$RUNNER_TEMP/notes.md"
+          if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
+            gh release edit "$GITHUB_REF_NAME" --title "Versão $version" --notes-file "$RUNNER_TEMP/notes.md"
+          else
+            gh release create "$GITHUB_REF_NAME" --verify-tag --title "Versão $version" --notes-file "$RUNNER_TEMP/notes.md"
+          fi
