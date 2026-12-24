@@ -4,7 +4,7 @@
 # is reproducible.
 
 # Base build image: Rust on Alpine
-FROM rust:1.100.1-alpine3.24@sha256:18f976945a72e7862f00f6aa3b3c96e4abb0db4316dbb098498b0eb1b936c915 AS chef
+FROM rust:1.100.1-alpine3.24@sha256:8dff9d92dbf2ec89a5f1dca2cc9f1e8fff245268023e8697a1c219c5c175f31d AS chef
 
 RUN apk add --no-cache musl-dev openssl-dev pkgconfig clang lld
 RUN cargo install cargo-chef --locked --version 0.1.78
@@ -32,7 +32,7 @@ RUN cargo build --release -p iroh-relay --bin relay --features server && \
     cp target/release/relay /acerola/relay_bin
 
 ### Target image (runtime)
-FROM alpine:3.25.0@sha256:69447917796609cfd4bc55d0e4989e311549510ca3c5ee4eb768e25dce5f78bc AS acerola-relay
+FROM alpine:3.25.1@sha256:deacde40308b959536d03736c06b3d40e090189155a25fe244ec5c606cf9dc2e AS acerola-relay
 
 # The config folder is created up front with 755: a COPY --chmod=644 that creates it gives the folder 644
 # too, the non-root user cannot enter it, and the relay then finds no config and silently runs on port 80.

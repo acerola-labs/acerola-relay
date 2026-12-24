@@ -38,5 +38,7 @@ O formato é baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.0.
 
 ### Dependencies
 
+- `ws_stream_wasm` de `0.7` para `0.8` no `Cargo.toml` do `iroh-relay`: só entra no build para navegador (wasm), não no binário do relay. O código vendorizado não precisou mudar.
+- `Cargo.lock` atualizado por inteiro (destaque: `noq` `1.7.0`, `tokio` `1.55.0`, `rustls` `0.23.49`, `hyper` `1.13.1`).
 - 14 crates novos no lockfile (destaque: `axum`, `axum-core`, `tungstenite`, `tokio-tungstenite` — nova stack HTTP/WebSocket do relay). Todos sob licenças permissivas (MIT / Apache-2.0 / BSD-3-Clause), já cobertas por `licenses/README.md`.
 - 12 crates removidos (destaque: `vergen*`, `darling*`, `derive_builder*`).
