@@ -1,5 +1,6 @@
-/target
-/logs
-iroh.config.toml
-/.patchbay
-/.config/ansible/hosts.ini
+# Each folder handles its own clutter (the crate has relay/.gitignore).
+.DS_Store
+Thumbs.db
+.env
+.env.*
+!.env.example

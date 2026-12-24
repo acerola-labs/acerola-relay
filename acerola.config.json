@@ -1,0 +1,29 @@
+{
+	"project": "acerola-relay",
+	"description": "Relay de conexão do acerola-p2p, feito em cima do código do iroh.",
+	"commit": {
+		"scopes": {
+			"relay": "relay/ (imagem, configuração e workspace)",
+			"iroh": "relay/iroh/ (código vendorizado do iroh)",
+			"repo": "scripts/, lefthook.yml e os arquivos de configuração da raiz",
+			"ci": ".github/",
+			"docs": "docs/ e os .md da raiz",
+			"claude": ".claude/ e CLAUDE.md",
+			"deps": "atualização de dependência"
+		}
+	},
+	"design": {
+		"scan": [],
+		"extensions": [
+			".svelte",
+			".ts",
+			".css",
+			".html"
+		],
+		"exempt": []
+	},
+	"i18n": {
+		"messages": [],
+		"baseLocale": "pt-br"
+	}
+}
