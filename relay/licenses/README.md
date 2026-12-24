@@ -12,4 +12,4 @@ Partes da implementação do relay são derivadas do código da Tailscale e segu
 - **BSD 3-Clause**: See `LICENSE-BSD3-Tailscale`
 
 ## Código Customizado Acerola
-Todo o código dentro do diretório `acerola/` e as modificações customizadas na estrutura do projeto estão licenciados sob a **Mozilla Public License 2.0 (MPL-2.0)**, conforme especificado no arquivo `LICENSE` na raiz do projeto.
+Todo o código fora do diretório `iroh/` e as modificações customizadas na estrutura do projeto estão licenciados sob a **Mozilla Public License 2.0 (MPL-2.0)**, conforme especificado no arquivo `LICENSE` na raiz do projeto.

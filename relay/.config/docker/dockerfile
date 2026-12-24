@@ -1,5 +1,5 @@
-# Acerola Relay image. Build context: lib/relay. Published to ghcr.io/acerola-labs/acerola-reader-relay
-# by .github/workflows/relay-release.yml on each relay/<channel>/vX.Y.Z tag; the deploy is in
+# Acerola Relay image. Build context: relay/. Published to ghcr.io/acerola-labs/acerola-relay
+# by .github/workflows/relay-release.yml on each vX.Y.Z tag; the deploy is in
 # acerola-labs/acerola-gitops (Argo CD on k3s). Base images pinned by version and digest, so the build
 # is reproducible.
 
