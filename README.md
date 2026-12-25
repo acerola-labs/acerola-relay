@@ -2,7 +2,7 @@
 
 Relay de conexão do [acerola-p2p](https://github.com/acerola-labs/acerola-p2p): quando dois dispositivos não
 se alcançam direto, é por ele que se encontram. É feito em cima do código do relay do
-[iroh](https://github.com/n0-computer/iroh) e roda em `relay.acerola.app`.
+[iroh](https://github.com/n0-computer/iroh) e roda em `relay.reader.acerola.app`.
 
 ## Rodar
 
