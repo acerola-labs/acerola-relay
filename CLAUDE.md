@@ -1,7 +1,7 @@
 # Acerola Relay — regras do projeto
 
 Relay de conexão do [acerola-p2p](https://github.com/acerola-labs/acerola-p2p), feito em cima do código do
-[iroh](https://github.com/n0-computer/iroh). Roda em `relay.acerola.app`.
+[iroh](https://github.com/n0-computer/iroh). Roda em `relay.reader.acerola.app`.
 
 ## Regra core: mensagem de tag 🔒
 
